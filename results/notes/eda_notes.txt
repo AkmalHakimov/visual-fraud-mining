@@ -1,0 +1,104 @@
+EDA Phase 1 Notes
+
+1. Dataset Structure
+The dataset contains 284,807 transactions and 31 columns. There are no missing values, so additional preprocessing for null handling is not required.
+
+2. Class Imbalance
+The dataset is extremely imbalanced. Legitimate transactions account for 284,315 observations (99.8273%), while fraudulent transactions account for only 492 observations (0.1727%). This confirms that fraud detection is a highly imbalanced classification problem.
+
+3. Amount Analysis
+Transaction amount alone does not clearly separate fraud from legitimate behavior. Fraudulent transactions have a higher mean amount (122.21) than normal transactions (88.29), but a lower median (9.25 vs 22.00), indicating that fraud is not simply associated with the largest transactions. The maximum legitimate transaction amount is also much higher than the maximum fraud amount.
+
+4. Distribution Insight
+The log-transformed amount distributions show considerable overlap between fraud and non-fraud classes. This suggests that amount by itself is not sufficient for reliable fraud identification and motivates the use of multivariate visualization and anomaly analysis in later stages.
+
+5. Time Behavior
+Normal transactions follow a strong daily activity cycle, with low volumes in early hours and much higher volumes during daytime and evening periods. Fraud rate is not uniform over time and shows noticeable spikes during certain early-hour intervals, particularly around hour 2 and hour 4. This suggests a possible temporal pattern in fraudulent activity, although interpretation must remain cautious due to the small number of fraud cases.
+
+6. Feature Comparison
+Among the selected transformed features, V10, V12, V14, and V17 show the strongest visible separation between fraud and normal transactions. In these features, fraudulent transactions tend to be shifted strongly toward negative values, while legitimate transactions remain tightly concentrated near zero. V4 also shows class-based differences, though with more overlap. These findings suggest that some transformed variables carry meaningful discriminatory information for fraud analysis.
+
+PCA Phase Notes
+
+1. Variance Structure
+The first two principal components explain approximately 21.74% of the total variance, indicating that the data structure is spread across multiple dimensions. Therefore, the 2D PCA projection should be interpreted as a coarse visual summary rather than a complete representation of the data.
+
+2. Visual Structure
+The PCA projection shows a dense region of normal transactions and a broader spread of outliers. Fraud transactions do not appear randomly distributed; many align along an upper diagonal band and occupy specific regions of PCA space.
+
+3. Overlap
+Although some fraudulent transactions appear visually distinct, there is still substantial overlap between fraud and normal transactions near the dense central region. This suggests that fraud detection remains challenging even after dimensionality reduction.
+
+Dimensionality Reduction Notes
+
+1. PCA
+PCA provided a coarse global view of the transaction space. The first two principal components explained about 21.74% of the total variance. Fraud cases showed partial structural alignment but still overlapped substantially with legitimate transactions.
+
+2. t-SNE
+t-SNE revealed stronger nonlinear local structure than PCA. Legitimate transactions formed multiple compact groups, while many fraud cases became concentrated in a distinct upper region of the embedding. This indicates that fraud has local structural similarity that is more visible in nonlinear low-dimensional space.
+
+3. Comparison
+PCA is useful for global structure, while t-SNE better highlights local grouping and fraud concentration. However, neither method produces perfect separation, confirming that fraud detection remains a challenging pattern discovery problem.
+
+Clustering Notes
+
+1. K-Means Structure
+K-Means with k=2 produced a silhouette score of about 0.43, indicating moderate cluster structure in the 2D PCA space.
+
+2. Cluster Interpretation
+The clusters reflect geometric regions rather than a direct fraud-vs-normal split. One cluster corresponds to a denser wedge-shaped region, while the other covers a broader and more dispersed area.
+
+3. Fraud Concentration
+Cluster 0 contains 7.89% fraud, while Cluster 1 contains 1.84% fraud. This shows that one cluster is substantially richer in fraud than the other, although neither cluster is dominated by fraudulent transactions.
+
+4. Conclusion
+K-Means captures structural bias related to fraud concentration, but it does not cleanly isolate fraud as a separate unsupervised cluster.
+
+K-Means Cluster Count Notes
+
+Silhouette score improved as the number of clusters increased from 2 to 5, reaching the highest value at k=5 (about 0.513). This indicates that the PCA space contains multiple geometric substructures. However, higher silhouette score does not necessarily imply better fraud separation, since clustering quality and fraud enrichment are different objectives.
+
+DBSCAN Notes
+
+1. DBSCAN Structure
+DBSCAN identified one large dense cluster and a smaller noise group. The main dense region of the PCA space was assigned to Cluster 0, while more isolated and dispersed points were labeled as noise.
+
+2. Fraud Enrichment
+The noise group contained about 49.74% fraud, while the main cluster contained only 3.84% fraud. This indicates strong fraud enrichment among sparse outlier points.
+
+3. Noise Likelihood by Class
+Only about 0.98% of normal transactions were labeled as noise, compared with 19.72% of fraud transactions. Fraud observations were therefore much more likely to appear as DBSCAN outliers.
+
+4. Conclusion
+DBSCAN is more effective than K-Means for exposing anomaly-like fraud behavior, but most fraud transactions still remain embedded within dense legitimate regions.
+
+Isolation Forest Notes
+
+1. Anomaly Rate by Class
+Isolation Forest labeled about 66.46% of fraud transactions as anomalies, compared with only 1.98% of normal transactions. This indicates strong anomaly behavior among fraudulent observations.
+
+2. Score Distribution
+Normal transactions are concentrated at higher isolation scores, while fraud transactions are shifted toward lower scores. The distributions overlap, but the separation is substantial.
+
+3. PCA Visualization
+Isolation Forest marks sparse outer regions in PCA space as anomalous and keeps the dense central wedge-shaped region mostly normal. This matches the general structure observed earlier with PCA and DBSCAN.
+
+4. Comparison to DBSCAN
+Isolation Forest captures a much larger portion of fraud than DBSCAN. DBSCAN identifies a smaller but highly enriched outlier subset, while Isolation Forest detects a broader anomaly signal across the dataset.
+
+5. Conclusion
+Fraud in this dataset has a strong anomaly component, but not all fraud behaves as a clear outlier. Some fraudulent cases remain embedded within normal-looking transaction regions.
+
+LOF Notes
+
+1. Anomaly Rate by Class
+LOF labeled about 10.37% of fraud transactions as anomalies, compared with 4.74% of normal transactions. This shows only modest fraud enrichment.
+
+2. Score Distribution
+The LOF score distributions for fraud and normal transactions overlap heavily. Fraud is slightly shifted toward more negative scores, but the separation is limited.
+
+3. PCA Visualization
+LOF primarily marks peripheral and extreme points as anomalies, especially in sparse outer regions. Most fraud cases remain in areas labeled as normal.
+
+4. Comparison
+LOF performs much weaker than Isolation Forest on this dataset. Local density irregularity alone does not capture fraud as effectively as tree-based anomaly isolation.
