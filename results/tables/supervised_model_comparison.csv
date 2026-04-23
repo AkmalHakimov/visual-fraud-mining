@@ -1,0 +1,7 @@
+Model,AUPRC,ROC_AUC,F1,Precision,Recall
+Logistic Regression (balanced),0.7194,0.9718,0.115,0.0613,0.9184
+Random Forest (balanced),0.8665,0.9631,0.8475,0.9494,0.7653
+XGBoost (scale_pos_weight),0.8796,0.9773,0.8482,0.871,0.8265
+Random Forest + SMOTE,0.8744,0.9735,0.8497,0.8632,0.8367
+XGBoost + SMOTE,0.8678,0.9811,0.7391,0.6439,0.8673
+XGBoost + Hybrid (IF + LOF),0.8861,0.9865,0.8542,0.8723,0.8367
